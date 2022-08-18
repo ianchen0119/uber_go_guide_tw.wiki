@@ -31,10 +31,28 @@ func main() {
 ```
 
 觀察上面的程式碼，我們可以發現在建立 context 時使用了 `context.WithCancel(context.Background())`，這段程式碼是上面範例中最重要的部分：
-- `context.Background()` 用於建立一個空的 context，因此它會回傳一個內容為 nil 的 `context.Context` type 資料
+- `context.Background()` 用於建立一個空的 context，因此它會回傳一個內容不為 nil 的空 `context.Context` 結構。
 - `WithCancel()` 可以幫助我們派生出新的 context，在上面的程式碼中，我們將衍生的 context 傳入 goroutine 之中，而這個 context 會回傳一個 CancelFun 給呼叫者（也就是 cancel 變數）
 
 以上面的程式碼來看，`main()` 建立 goroutine 後會等候兩秒鐘，再呼叫 `cancel()` 告知 goroutine 需要結束運作。
 而 goroutine 從被建立開始就在等待 channel 的另一頭送來訊息，等 goroutine 收到 `<-ctx.Done()`，它就會印出 `Worker done.` 訊息。
 
-### 小實驗 1：由 worker 呼叫 cancel function 會發生什麼事？
+### 相關 APIs
+
+```go
+func WithCancel(parent Context) (ctx Context, cancel CancelFunc)
+func WithDeadline(parent Context, deadline time.Time) (Context, CancelFunc)
+func WithTimeout(parent Context, timeout time.Duration) (Context, CancelFunc)
+func WithValue(parent Context, key, val interface{}) Context
+```
+
+### `context.TODO()`
+
+一般來說，建立 context 時都會直接搭配上面的 API 去派生新的 context。
+如果還不確定 context 的類型，也可以使用 `context.TODO()`，它會回傳一個非 nil 的 empty context。
+
+
+## References
+- [[pkg] context](https://pjchender.dev/golang/pkg-context/)
+- [[【Go语言】小白也能看懂的context包详解：从入门到精通](https://segmentfault.com/a/1190000040917752)](https://segmentfault.com/a/1190000040917752)
+- [用 10 分鐘了解 Go 語言 context package 使用場景及介紹](https://blog.wu-boy.com/2020/05/understant-golang-context-in-10-minutes/)
