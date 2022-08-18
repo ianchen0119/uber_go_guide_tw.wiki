@@ -36,3 +36,5 @@ func main() {
 
 以上面的程式碼來看，`main()` 建立 goroutine 後會等候兩秒鐘，再呼叫 `cancel()` 告知 goroutine 需要結束運作。
 而 goroutine 從被建立開始就在等待 channel 的另一頭送來訊息，等 goroutine 收到 `<-ctx.Done()`，它就會印出 `Worker done.` 訊息。
+
+### 小實驗 1：由 worker 呼叫 cancel function 會發生什麼事？
