@@ -4,9 +4,10 @@ Context package 是在 Go 1.17 加入的新功能，它主要是用來處理 con
 - 確定 worker 的執行順序
 - 每個 worker 底下可能還有其他 goroutine，如果服務要將服務關閉，我們需要找到方法一次關閉所有相關聯的 worker
 
-## 使用 Context
+## Context 使用方式
 
-```go=
+為了控制 worker，我們可以在 `main()` 建立 context，再將這份 context 傳入 goroutine：
+```go
 package main
 
 import (
@@ -18,14 +19,20 @@ import (
 func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 
-	go func() {
+	go func(ctx context.Context) {
 		<-ctx.Done()
 		fmt.Println("Worker done.")
-	}()
+	}(ctx)
 
 	time.Sleep(2 * time.Second)
 	cancel()
 	time.Sleep(2 * time.Second)
 }
-
 ```
+
+觀察上面的程式碼，我們可以發現在建立 context 時使用了 `context.WithCancel(context.Background())`，這段程式碼是上面範例中最重要的部分：
+- `context.Background()` 用於建立一個空的 context，因此它會回傳一個內容為 nil 的 `context.Context` type 資料
+- `WithCancel()` 可以幫助我們派生出新的 context，在上面的程式碼中，我們將衍生的 context 傳入 goroutine 之中，而這個 context 會回傳一個 CancelFun 給呼叫者（也就是 cancel 變數）
+
+以上面的程式碼來看，`main()` 建立 goroutine 後會等候兩秒鐘，再呼叫 `cancel()` 告知 goroutine 需要結束運作。
+而 goroutine 從被建立開始就在等待 channel 的另一頭送來訊息，等 goroutine 收到 `<-ctx.Done()`，它就會印出 `Worker done.` 訊息。
