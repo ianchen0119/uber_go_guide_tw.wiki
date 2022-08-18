@@ -5,3 +5,23 @@ Context package 是在 Go 1.17 加入的新功能，它主要是用來處理 con
 - 每個 worker 底下可能還有其他 goroutine，如果服務要將服務關閉，我們需要找到方法一次關閉所有相關聯的 worker
 
 ## 使用 Context
+
+```go=
+package main
+
+import (
+    "context"
+)
+
+func main() {
+    ctx, cancel := context.WithCancel(context.Background())
+
+    go func() {
+        <-ctx.Done()
+        fmt.Println("Worker done.")
+    }
+
+    time.Sleep(5 * time.Second)
+    cancel()
+}
+```
