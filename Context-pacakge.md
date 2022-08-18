@@ -10,18 +10,22 @@ Context package 是在 Go 1.17 加入的新功能，它主要是用來處理 con
 package main
 
 import (
-    "context"
+	"context"
+	"fmt"
+	"time"
 )
 
 func main() {
-    ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(context.Background())
 
-    go func() {
-        <-ctx.Done()
-        fmt.Println("Worker done.")
-    }
+	go func() {
+		<-ctx.Done()
+		fmt.Println("Worker done.")
+	}()
 
-    time.Sleep(5 * time.Second)
-    cancel()
+	time.Sleep(2 * time.Second)
+	cancel()
+	time.Sleep(2 * time.Second)
 }
+
 ```
